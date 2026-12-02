@@ -1,0 +1,230 @@
+const CONFIG = {
+  APPS_SCRIPT_URL: "PASTE_YOUR_WEB_APP_EXEC_URL_HERE",
+  SECRET_TOKEN: "PASTE_YOUR_SECRET_TOKEN_HERE",
+  TIMEZONE: "America/Montevideo",
+  LAT: -34.9011,
+  LON: -56.1645,
+  DATA_REFRESH_MS: 5 * 60 * 1000,    // 5 minutes
+  WEATHER_REFRESH_MS: 30 * 60 * 1000 // 30 minutes
+};
+
+// 1. Clock & Date
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleTimeString("es-UY", {
+    timeZone: CONFIG.TIMEZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  document.getElementById("date").textContent = now.toLocaleDateString("es-UY", {
+    timeZone: CONFIG.TIMEZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long"
+  });
+}
+
+// 2. Weather via Open-Meteo
+const WEATHER_ICONS = {
+  0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️",
+  45: "🌫️", 48: "🌫️",
+  51: "🌦️", 53: "🌦️", 55: "🌧️",
+  61: "🌧️", 63: "🌧️", 65: "🌧️",
+  80: "🌦️", 81: "🌧️", 82: "⛈️",
+  95: "⛈️", 96: "⛈️", 99: "⛈️"
+};
+
+async function fetchWeather() {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.LAT}&longitude=${CONFIG.LON}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(CONFIG.TIMEZONE)}&forecast_days=1`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const temp = Math.round(data.current.temperature_2m);
+    const code = data.current.weather_code;
+    const max = Math.round(data.daily.temperature_2m_max[0]);
+    const min = Math.round(data.daily.temperature_2m_min[0]);
+
+    document.getElementById("weather-icon").textContent = WEATHER_ICONS[code] || "🌡️";
+    document.getElementById("weather-temp").textContent = `${temp}°`;
+    document.getElementById("weather-meta").textContent = `Montevideo • ${min}° / ${max}°`;
+  } catch (err) {
+    document.getElementById("weather-meta").textContent = "Weather unavailable";
+  }
+}
+
+// 3. Calendar & Shopping List Sync
+async function fetchDashboardData() {
+  const statusEl = document.getElementById("sync-status");
+  try {
+    const url = `${CONFIG.APPS_SCRIPT_URL}?token=${encodeURIComponent(CONFIG.SECRET_TOKEN)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    renderEvents(data.events || []);
+    renderShoppingList(data.shoppingList || []);
+
+    const timeStr = new Date().toLocaleTimeString("es-UY", {
+      timeZone: CONFIG.TIMEZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    });
+    statusEl.textContent = `Synced ${timeStr}`;
+  } catch (err) {
+    statusEl.textContent = `Sync error: ${err.message}`;
+  }
+}
+
+function renderEvents(events) {
+  const todayContainer = document.getElementById("today-events");
+  const weekContainer = document.getElementById("week-events");
+  todayContainer.innerHTML = "";
+  weekContainer.innerHTML = "";
+
+  const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: CONFIG.TIMEZONE });
+  const todayEvents = [];
+  const upcomingByDay = {};
+
+  events.forEach((ev) => {
+    const startDate = new Date(ev.start);
+    const dayKey = startDate.toLocaleDateString("en-CA", { timeZone: CONFIG.TIMEZONE });
+    if (dayKey === todayKey) {
+      todayEvents.push(ev);
+    } else {
+      if (!upcomingByDay[dayKey]) upcomingByDay[dayKey] = [];
+      upcomingByDay[dayKey].push(ev);
+    }
+  });
+
+  if (todayEvents.length === 0) {
+    todayContainer.innerHTML = `<div class="empty-state">No events scheduled today</div>`;
+  } else {
+    todayEvents.forEach((ev) => todayContainer.appendChild(createEventCard(ev)));
+  }
+
+  const dayKeys = Object.keys(upcomingByDay).sort();
+  if (dayKeys.length === 0) {
+    weekContainer.innerHTML = `<div class="empty-state">No upcoming events this week</div>`;
+  } else {
+    dayKeys.forEach((key) => {
+      const labelDate = new Date(`${key}T12:00:00`);
+      const label = document.createElement("div");
+      label.className = "day-group-label";
+      label.textContent = labelDate.toLocaleDateString("es-UY", {
+        timeZone: CONFIG.TIMEZONE,
+        weekday: "long",
+        day: "numeric",
+        month: "short"
+      });
+      weekContainer.appendChild(label);
+      upcomingByDay[key].forEach((ev) => weekContainer.appendChild(createEventCard(ev)));
+    });
+  }
+}
+
+function createEventCard(ev) {
+  const card = document.createElement("div");
+  card.className = "event-card";
+  if (ev.color) card.style.borderLeftColor = ev.color;
+
+  const timeText = ev.allDay
+    ? "All day"
+    : new Date(ev.start).toLocaleTimeString("es-UY", {
+        timeZone: CONFIG.TIMEZONE,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+
+  card.innerHTML = `
+    <div class="event-time">${timeText} • ${escapeHtml(ev.calendar || "")}</div>
+    <div class="event-title">${escapeHtml(ev.title)}</div>
+  `;
+  return card;
+}
+
+function renderShoppingList(items) {
+  const listEl = document.getElementById("shopping-list");
+  listEl.innerHTML = "";
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<div class="empty-state">List is empty</div>`;
+    return;
+  }
+
+  items.forEach((entry) => {
+    const row = document.createElement("div");
+    row.className = `shop-item ${entry.status === "done" ? "done" : ""}`;
+    row.innerHTML = `
+      <span>${escapeHtml(entry.item)}</span>
+      <span class="badge badge-${entry.status}">${entry.status}</span>
+    `;
+    row.addEventListener("click", () => postShoppingAction({ action: "toggle", row: entry.row }));
+    listEl.appendChild(row);
+  });
+}
+
+async function postShoppingAction(payload) {
+  const statusEl = document.getElementById("sync-status");
+  statusEl.textContent = "Saving...";
+  try {
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: CONFIG.SECRET_TOKEN, ...payload }),
+      redirect: "follow"
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    renderShoppingList(data.shoppingList || []);
+    statusEl.textContent = "Saved";
+  } catch (err) {
+    statusEl.textContent = `Save error: ${err.message}`;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+// 4. UI Event Listeners
+document.getElementById("add-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  addItem("out");
+});
+
+document.getElementById("add-low-btn").addEventListener("click", () => addItem("low"));
+
+function addItem(status) {
+  const input = document.getElementById("item-input");
+  const item = input.value.trim();
+  if (!item) return;
+  input.value = "";
+  postShoppingAction({ action: "add", item, status });
+}
+
+document.getElementById("clear-done-btn").addEventListener("click", () => {
+  postShoppingAction({ action: "clearDone" });
+});
+
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const grid = document.getElementById("calendar-grid");
+    grid.className = `calendar-grid view-${btn.dataset.view}`;
+  });
+});
+
+// Init
+updateClock();
+setInterval(updateClock, 1000);
+fetchWeather();
+setInterval(fetchWeather, CONFIG.WEATHER_REFRESH_MS);
+fetchDashboardData();
+setInterval(fetchDashboardData, CONFIG.DATA_REFRESH_MS);
