@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Family Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <!-- Left Column: Clock, Weather & Calendar -->
+    <section class="left-panel">
+      <header class="top-bar">
+        <div class="clock-box">
+          <div id="clock" class="clock">--:--</div>
+          <div id="date" class="date">Loading date...</div>
+        </div>
+        <div class="weather-box" id="weather-box">
+          <div class="weather-main">
+            <span id="weather-icon" class="weather-icon">⛅</span>
+            <span id="weather-temp" class="weather-temp">--°</span>
+          </div>
+          <div id="weather-meta" class="weather-meta">Montevideo • --° / --°</div>
+        </div>
+      </header>
+
+      <div class="calendar-container">
+        <div class="section-header">
+          <h2>Family Schedule</h2>
+          <div class="view-tabs">
+            <button id="tab-split" class="tab active" data-view="split">Today + Week</button>
+            <button id="tab-today" class="tab" data-view="today">Today</button>
+            <button id="tab-week" class="tab" data-view="week">7-Day Plan</button>
+          </div>
+        </div>
+
+        <div id="calendar-grid" class="calendar-grid view-split">
+          <div class="cal-column" id="today-col">
+            <h3>Today</h3>
+            <div id="today-events" class="event-list"></div>
+          </div>
+          <div class="cal-column" id="week-col">
+            <h3>Upcoming (7 Days)</h3>
+            <div id="week-events" class="event-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Shopping List -->
+    <aside class="right-panel">
+      <div class="section-header">
+        <h2>Shopping List</h2>
+        <button id="clear-done-btn" class="btn-ghost" title="Remove checked items">Clear Done</button>
+      </div>
+
+      <form id="add-form" class="add-form">
+        <input type="text" id="item-input" placeholder="Add item..." autocomplete="off" required>
+        <div class="add-buttons">
+          <button type="submit" data-status="out" class="btn btn-out">Out</button>
+          <button type="button" id="add-low-btn" class="btn btn-low">Low</button>
+        </div>
+      </form>
+
+      <div id="shopping-list" class="shopping-list"></div>
+      <div id="sync-status" class="sync-status">Connecting...</div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
