@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Family Dashboard</title>
+  <title>Panel Familiar</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="dashboard">
-    <!-- Left Column: Clock, Weather & Calendar -->
+    <!-- Columna Izquierda: Reloj, Clima y Calendario -->
     <section class="left-panel">
       <header class="top-bar">
         <div class="clock-box">
           <div id="clock" class="clock">--:--</div>
-          <div id="date" class="date">Loading date...</div>
+          <div id="date" class="date">Cargando fecha...</div>
         </div>
         <div class="weather-box" id="weather-box">
           <div class="weather-main">
@@ -26,44 +26,44 @@
 
       <div class="calendar-container">
         <div class="section-header">
-          <h2>Family Schedule</h2>
+          <h2>Agenda Familiar</h2>
           <div class="view-tabs">
-            <button id="tab-split" class="tab active" data-view="split">Today + Week</button>
-            <button id="tab-today" class="tab" data-view="today">Today</button>
-            <button id="tab-week" class="tab" data-view="week">7-Day Plan</button>
+            <button id="tab-split" class="tab active" data-view="split">Hoy + 15 Días</button>
+            <button id="tab-today" class="tab" data-view="today">Hoy</button>
+            <button id="tab-week" class="tab" data-view="week">Plan 15 Días</button>
           </div>
         </div>
 
         <div id="calendar-grid" class="calendar-grid view-split">
           <div class="cal-column" id="today-col">
-            <h3>Today</h3>
+            <h3>Hoy</h3>
             <div id="today-events" class="event-list"></div>
           </div>
           <div class="cal-column" id="week-col">
-            <h3>Upcoming (7 Days)</h3>
+            <h3>Próximos 15 Días</h3>
             <div id="week-events" class="event-list"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Right Column: Shopping List -->
+    <!-- Columna Derecha: Lista de Compras -->
     <aside class="right-panel">
       <div class="section-header">
-        <h2>Shopping List</h2>
-        <button id="clear-done-btn" class="btn-ghost" title="Remove checked items">Clear Done</button>
+        <h2>Lista de Compras</h2>
+        <button id="clear-done-btn" class="btn-ghost" title="Eliminar comprados">Limpiar</button>
       </div>
 
       <form id="add-form" class="add-form">
-        <input type="text" id="item-input" placeholder="Add item..." autocomplete="off" required>
+        <input type="text" id="item-input" placeholder="Agregar producto..." autocomplete="off" required>
         <div class="add-buttons">
-          <button type="submit" data-status="out" class="btn btn-out">Out</button>
-          <button type="button" id="add-low-btn" class="btn btn-low">Low</button>
+          <button type="submit" data-status="out" class="btn btn-out">Falta</button>
+          <button type="button" id="add-low-btn" class="btn btn-low">Queda poco</button>
         </div>
       </form>
 
       <div id="shopping-list" class="shopping-list"></div>
-      <div id="sync-status" class="sync-status">Connecting...</div>
+      <div id="sync-status" class="sync-status">Conectando...</div>
     </aside>
   </main>
 
