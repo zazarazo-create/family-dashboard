@@ -8,7 +8,7 @@ const CONFIG = {
   WEATHER_REFRESH_MS: 30 * 60 * 1000 // 30 minutes
 };
 
-// 1. Clock & Date
+// 1. Reloj y Fecha
 function updateClock() {
   const now = new Date();
   document.getElementById("clock").textContent = now.toLocaleTimeString("es-UY", {
@@ -25,7 +25,7 @@ function updateClock() {
   });
 }
 
-// 2. Weather via Open-Meteo
+// 2. Clima vía Open-Meteo
 const WEATHER_ICONS = {
   0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️",
   45: "🌫️", 48: "🌫️",
@@ -50,11 +50,11 @@ async function fetchWeather() {
     document.getElementById("weather-temp").textContent = `${temp}°`;
     document.getElementById("weather-meta").textContent = `Montevideo • ${min}° / ${max}°`;
   } catch (err) {
-    document.getElementById("weather-meta").textContent = "Weather unavailable";
+    document.getElementById("weather-meta").textContent = "Clima no disponible";
   }
 }
 
-// 3. Calendar & Shopping List Sync
+// 3. Sincronización de Calendario y Lista de Compras
 async function fetchDashboardData() {
   const statusEl = document.getElementById("sync-status");
   try {
@@ -72,9 +72,9 @@ async function fetchDashboardData() {
       minute: "2-digit",
       hour12: false
     });
-    statusEl.textContent = `Synced ${timeStr}`;
+    statusEl.textContent = `Sincronizado ${timeStr}`;
   } catch (err) {
-    statusEl.textContent = `Sync error: ${err.message}`;
+    statusEl.textContent = `Error de sincronización: ${err.message}`;
   }
 }
 
@@ -100,14 +100,14 @@ function renderEvents(events) {
   });
 
   if (todayEvents.length === 0) {
-    todayContainer.innerHTML = `<div class="empty-state">No events scheduled today</div>`;
+    todayContainer.innerHTML = `<div class="empty-state">Sin eventos para hoy</div>`;
   } else {
     todayEvents.forEach((ev) => todayContainer.appendChild(createEventCard(ev)));
   }
 
   const dayKeys = Object.keys(upcomingByDay).sort();
   if (dayKeys.length === 0) {
-    weekContainer.innerHTML = `<div class="empty-state">No upcoming events this week</div>`;
+    weekContainer.innerHTML = `<div class="empty-state">Sin eventos en los próximos 15 días</div>`;
   } else {
     dayKeys.forEach((key) => {
       const labelDate = new Date(`${key}T12:00:00`);
@@ -131,7 +131,7 @@ function createEventCard(ev) {
   if (ev.color) card.style.borderLeftColor = ev.color;
 
   const timeText = ev.allDay
-    ? "All day"
+    ? "Todo el día"
     : new Date(ev.start).toLocaleTimeString("es-UY", {
         timeZone: CONFIG.TIMEZONE,
         hour: "2-digit",
@@ -146,21 +146,28 @@ function createEventCard(ev) {
   return card;
 }
 
+const STATUS_LABELS = {
+  out: "Falta",
+  low: "Poco",
+  done: "Listo"
+};
+
 function renderShoppingList(items) {
   const listEl = document.getElementById("shopping-list");
   listEl.innerHTML = "";
 
   if (items.length === 0) {
-    listEl.innerHTML = `<div class="empty-state">List is empty</div>`;
+    listEl.innerHTML = `<div class="empty-state">La lista está vacía</div>`;
     return;
   }
 
   items.forEach((entry) => {
     const row = document.createElement("div");
     row.className = `shop-item ${entry.status === "done" ? "done" : ""}`;
+    const badgeLabel = STATUS_LABELS[entry.status] || entry.status;
     row.innerHTML = `
       <span>${escapeHtml(entry.item)}</span>
-      <span class="badge badge-${entry.status}">${entry.status}</span>
+      <span class="badge badge-${entry.status}">${badgeLabel}</span>
     `;
     row.addEventListener("click", () => postShoppingAction({ action: "toggle", row: entry.row }));
     listEl.appendChild(row);
@@ -169,7 +176,7 @@ function renderShoppingList(items) {
 
 async function postShoppingAction(payload) {
   const statusEl = document.getElementById("sync-status");
-  statusEl.textContent = "Saving...";
+  statusEl.textContent = "Guardando...";
   try {
     const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
       method: "POST",
@@ -180,9 +187,9 @@ async function postShoppingAction(payload) {
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     renderShoppingList(data.shoppingList || []);
-    statusEl.textContent = "Saved";
+    statusEl.textContent = "Guardado";
   } catch (err) {
-    statusEl.textContent = `Save error: ${err.message}`;
+    statusEl.textContent = `Error al guardar: ${err.message}`;
   }
 }
 
@@ -192,7 +199,7 @@ function escapeHtml(str) {
   }[m]));
 }
 
-// 4. UI Event Listeners
+// 4. Eventos de Interfaz
 document.getElementById("add-form").addEventListener("submit", (e) => {
   e.preventDefault();
   addItem("out");
@@ -221,7 +228,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
   });
 });
 
-// Init
+// Inicio
 updateClock();
 setInterval(updateClock, 1000);
 fetchWeather();
