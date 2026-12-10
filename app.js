@@ -74,6 +74,7 @@ async function fetchDashboardData() {
     renderEvents(data.events || []);
     renderShoppingList(data.shoppingList || []);
     photoUrls = data.photos || [];
+    shufflePhotos();
 
     const timeStr = new Date().toLocaleTimeString("es-UY", {
       timeZone: CONFIG.TIMEZONE,
@@ -242,6 +243,14 @@ let photoUrls = [];
 let currentPhotoIndex = 0;
 let idleTimer = null;
 let slideTimer = null;
+
+function shufflePhotos() {
+  for (let i = photoUrls.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [photoUrls[i], photoUrls[j]] = [photoUrls[j], photoUrls[i]];
+  }
+  currentPhotoIndex = 0;
+}
 
 function showNextPhoto() {
   if (photoUrls.length === 0) return;
