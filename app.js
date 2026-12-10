@@ -6,6 +6,8 @@ const CONFIG = {
   LON: -56.1645,
   DATA_REFRESH_MS: 5 * 60 * 1000,    // 5 minutes
   WEATHER_REFRESH_MS: 30 * 60 * 1000 // 30 minutes
+  IDLE_TIMEOUT_MS: 3 * 60 * 1000,   // Inicia tras 3 minutos sin tocar
+  SLIDE_INTERVAL_MS: 15 * 1000      // Cambia de foto cada 15 segundos
 };
 
 // 1. Reloj y Fecha
@@ -23,6 +25,10 @@ function updateClock() {
     day: "numeric",
     month: "long"
   });
+  document.getElementById("clock").textContent = timeStr;
+  document.getElementById("date").textContent = dateStr;
+  document.getElementById("ss-clock").textContent = timeStr;
+  document.getElementById("ss-date").textContent = dateStr;
 }
 
 // 2. Clima vía Open-Meteo
@@ -65,6 +71,7 @@ async function fetchDashboardData() {
 
     renderEvents(data.events || []);
     renderShoppingList(data.shoppingList || []);
+    photoUrls = data.photos || [];
 
     const timeStr = new Date().toLocaleTimeString("es-UY", {
       timeZone: CONFIG.TIMEZONE,
@@ -227,6 +234,67 @@ document.querySelectorAll(".tab").forEach((btn) => {
     grid.className = `calendar-grid view-${btn.dataset.view}`;
   });
 });
+
+// 5. Protector de Pantalla con Fotos de Google Drive
+let photoUrls = [];
+let currentPhotoIndex = 0;
+let idleTimer = null;
+let slideTimer = null;
+
+function showNextPhoto() {
+  if (photoUrls.length === 0) return;
+  const img = document.getElementById("screensaver-img");
+  img.style.opacity = "0";
+
+  setTimeout(() => {
+    img.src = photoUrls[currentPhotoIndex];
+    currentPhotoIndex = (currentPhotoIndex + 1) % photoUrls.length;
+    img.onload = () => {
+      img.style.opacity = "1";
+    };
+  }, 300);
+}
+
+function startScreensaver() {
+  if (photoUrls.length === 0) return;
+  const ss = document.getElementById("screensaver");
+  if (!ss.classList.contains("hidden")) return;
+
+  ss.classList.remove("hidden");
+  showNextPhoto();
+  slideTimer = setInterval(showNextPhoto, CONFIG.SLIDE_INTERVAL_MS);
+}
+
+function stopScreensaver() {
+  const ss = document.getElementById("screensaver");
+  if (!ss.classList.contains("hidden")) {
+    ss.classList.add("hidden");
+    clearInterval(slideTimer);
+    slideTimer = null;
+  }
+  resetIdleTimer();
+}
+
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(startScreensaver, CONFIG.IDLE_TIMEOUT_MS);
+}
+
+document.getElementById("btn-photos").addEventListener("click", (e) => {
+  e.stopPropagation();
+  startScreensaver();
+});
+
+document.getElementById("screensaver").addEventListener("click", stopScreensaver);
+["touchstart", "mousedown", "keydown"].forEach((evt) => {
+  document.addEventListener(evt, () => {
+    if (document.getElementById("screensaver").classList.contains("hidden")) {
+      resetIdleTimer();
+    }
+  }, { passive: true });
+});
+
+resetIdleTimer();
 
 // Inicio
 updateClock();
