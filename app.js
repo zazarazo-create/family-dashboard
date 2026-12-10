@@ -7,7 +7,9 @@ const CONFIG = {
   DATA_REFRESH_MS: 5 * 60 * 1000,    // 5 minutes
   WEATHER_REFRESH_MS: 30 * 60 * 1000, // 30 minutes
   IDLE_TIMEOUT_MS: 3 * 60 * 1000,   // Inicia tras 3 minutos sin tocar
-  SLIDE_INTERVAL_MS: 15 * 1000      // Cambia de foto cada 15 segundos
+  SLIDE_INTERVAL_MS: 15 * 1000,      // Cambia de foto cada 15 segundos
+  QUIET_START_HOUR: 23, // 23:00 (11 PM)
+  QUIET_END_HOUR: 7     // 07:00 (7 AM)
 };
 
 function updateClock() {
@@ -255,13 +257,35 @@ function showNextPhoto() {
   }, 300);
 }
 
-function startScreensaver() {
+function isQuietHours() {
+  const hourStr = new Intl.DateTimeFormat("en-US", {
+    timeZone: CONFIG.TIMEZONE,
+    hour: "2-digit",
+    hour12: false
+  }).format(new Date());
+
+  const hour = Number(hourStr) % 24;
+  const start = CONFIG.QUIET_START_HOUR;
+  const end = CONFIG.QUIET_END_HOUR;
+
+  if (start === end) return false;
+  if (start < end) {
+    return hour >= start && hour < end;
+  }
+  // Wraps across midnight (e.g., 23:00 to 07:00)
+  return hour >= start || hour < end;
+}
+
+function startScreensaver(forceManual = false) {
   if (photoUrls.length === 0) return;
+  if (!forceManual && isQuietHours()) return;
+
   const ss = document.getElementById("screensaver");
   if (!ss.classList.contains("hidden")) return;
 
   ss.classList.remove("hidden");
   showNextPhoto();
+  clearInterval(slideTimer);
   slideTimer = setInterval(showNextPhoto, CONFIG.SLIDE_INTERVAL_MS);
 }
 
@@ -282,8 +306,15 @@ function resetIdleTimer() {
 
 document.getElementById("btn-photos").addEventListener("click", (e) => {
   e.stopPropagation();
-  startScreensaver();
+  startScreensaver(true);
 });
+
+setInterval(() => {
+  const isOpen = !document.getElementById("screensaver").classList.contains("hidden");
+  if (isOpen && isQuietHours()) {
+    stopScreensaver();
+  }
+}, 60 * 1000);
 
 document.getElementById("screensaver").addEventListener("click", stopScreensaver);
 ["touchstart", "mousedown", "keydown"].forEach((evt) => {
