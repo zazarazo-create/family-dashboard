@@ -5,7 +5,7 @@ const CONFIG = {
   LAT: -34.9011,
   LON: -56.1645,
   DATA_REFRESH_MS: 5 * 60 * 1000,    // 5 minutes
-  WEATHER_REFRESH_MS: 30 * 60 * 1000 // 30 minutes
+  WEATHER_REFRESH_MS: 30 * 60 * 1000, // 30 minutes
   IDLE_TIMEOUT_MS: 3 * 60 * 1000,   // Inicia tras 3 minutos sin tocar
   SLIDE_INTERVAL_MS: 15 * 1000      // Cambia de foto cada 15 segundos
 };
