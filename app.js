@@ -10,21 +10,21 @@ const CONFIG = {
   SLIDE_INTERVAL_MS: 15 * 1000      // Cambia de foto cada 15 segundos
 };
 
-// 1. Reloj y Fecha
 function updateClock() {
   const now = new Date();
-  document.getElementById("clock").textContent = now.toLocaleTimeString("es-UY", {
+  const timeStr = now.toLocaleTimeString("es-UY", {
     timeZone: CONFIG.TIMEZONE,
     hour: "2-digit",
     minute: "2-digit",
     hour12: false
   });
-  document.getElementById("date").textContent = now.toLocaleDateString("es-UY", {
+  const dateStr = now.toLocaleDateString("es-UY", {
     timeZone: CONFIG.TIMEZONE,
     weekday: "long",
     day: "numeric",
     month: "long"
   });
+
   document.getElementById("clock").textContent = timeStr;
   document.getElementById("date").textContent = dateStr;
   document.getElementById("ss-clock").textContent = timeStr;
