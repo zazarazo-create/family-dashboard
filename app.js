@@ -304,11 +304,6 @@ function resetIdleTimer() {
   idleTimer = setTimeout(startScreensaver, CONFIG.IDLE_TIMEOUT_MS);
 }
 
-document.getElementById("btn-photos").addEventListener("click", (e) => {
-  e.stopPropagation();
-  startScreensaver(true);
-});
-
 setInterval(() => {
   const isOpen = !document.getElementById("screensaver").classList.contains("hidden");
   if (isOpen && isQuietHours()) {
