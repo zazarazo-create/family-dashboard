@@ -26,11 +26,12 @@
 
       <div class="calendar-container">
         <div class="section-header">
-          <h2>Agenda Familiar</h2>
+          <h2>Agenda Familiar</h2>HTML
           <div class="view-tabs">
             <button id="tab-split" class="tab active" data-view="split">Hoy + 15 Días</button>
             <button id="tab-today" class="tab" data-view="today">Hoy</button>
             <button id="tab-week" class="tab" data-view="week">Plan 15 Días</button>
+            <button id="btn-photos" class="tab" type="button">Fotos</button>
           </div>
         </div>
 
@@ -65,8 +66,15 @@
       <div id="shopping-list" class="shopping-list"></div>
       <div id="sync-status" class="sync-status">Conectando...</div>
     </aside>
-  </main>
-
+    </main>
+  <!-- Protector de Pantalla: Fotos Familiares -->
+    <div id="screensaver" class="screensaver hidden">
+      <img id="screensaver-img" src="" alt="Foto familiar">
+      <div class="screensaver-hud">
+        <div id="ss-clock" class="ss-clock">--:--</div>
+        <div id="ss-date" class="ss-date"></div>
+      </div>
+    </div>
   <script src="app.js"></script>
 </body>
 </html>
